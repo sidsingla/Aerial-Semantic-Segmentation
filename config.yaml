@@ -1,0 +1,42 @@
+# ──────────────────────────────────────────────────────────────────────────────
+#  Aerial Semantic Segmentation – Configuration
+# ──────────────────────────────────────────────────────────────────────────────
+
+# --------------- Data --------------------------------------------------------
+data:
+  root_dir: "aerial_drone_dataset"
+  images_dir: "dataset/semantic_drone_dataset/original_images"
+  masks_dir: "RGB_color_image_masks/RGB_color_image_masks"
+  class_dict: "class_dict_seg.csv"
+  train_split: 0.8           # fraction of data used for training
+  val_split: 0.2
+  num_workers: 4             # DataLoader worker processes (set 0 if issues on macOS)
+
+# --------------- Model -------------------------------------------------------
+model:
+  name: "nvidia/mit-b0"      # SegFormer-B0 pretrained backbone
+  num_classes: 24
+  image_size: 512            # resize all images to image_size × image_size
+  ignore_index: 255          # pixel label value to ignore in loss & metrics
+
+# --------------- Training ----------------------------------------------------
+training:
+  epochs: 50
+  batch_size: 8
+  learning_rate: 6.0e-5
+  weight_decay: 0.01
+  lr_scheduler: "polynomial" # options: polynomial | cosine | linear
+  warmup_ratio: 0.05         # fraction of total steps used for linear warmup
+  gradient_clip: 1.0         # max grad norm (0 to disable)
+  dice_loss_weight: 0.5      # weight for Dice loss; CE weight = 1 - dice_loss_weight (0 = CE only)
+  seed: 42
+
+# --------------- Output Paths ------------------------------------------------
+paths:
+  checkpoint_dir: "checkpoints"
+  tensorboard_dir: "runs"
+  eval_dir: "eval_outputs"
+
+# --------------- Logging -----------------------------------------------------
+logging:
+  log_interval: 10           # log step-level metrics every N gradient steps
